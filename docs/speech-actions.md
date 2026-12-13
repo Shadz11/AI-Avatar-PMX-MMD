@@ -251,6 +251,47 @@ when it fits:
   `assets/private/talking-poses/` (gitignored).
 - **Not in this set:** the finger wag is motion, tracked in #297.
 
+### Two-arm and contact poses (#284)
+
+Four poses where her hands meet each other or touch her face:
+
+| Pose | Hands | Fits |
+| --- | --- | --- |
+| `gassho` | 合掌 (gasshō): palms pressed together before her chest, with a small bow of the chest and neck and a wink | "Onegai", thanks, "itadakimasu" |
+| `heart-hands` | Both hands form a heart in front of her chin, with a small bow of the neck and a wink | Love, affection, a sweet moment |
+| `facepalm` | Her right palm resting on her forehead | A very cursed bug, "oh no" |
+| `arms-crossed` | Her arms crossed under her bust | Playful sulking, "hmph" |
+
+All four play while she speaks.
+
+- **The wink:** `gassho` and `heart-hands` wear the user's second wink
+  (`ウィンク２`) with `お２` and a grin (`にやり２` or `にやり`). The mouth
+  morphs are PMX panel 3, so `HeldPose.quietMouth` gives the mouth back to
+  lip sync while she speaks.
+- **Teeth values:** `歯上` and `歯下`, kept from the thumbs-up face, are not
+  morphs on this model. They do nothing.
+- **How they were made:**
+  - Drafted in Blender (Goo Engine 4.4). A hand-to-hand check sits beside the
+    body check.
+  - The user posed `gassho`, `heart-hands` and `arms-crossed` by hand. Shapes
+    where hands meet are where a numeric solve kept going wrong (an
+    upside-down heart, two fists).
+  - `facepalm` is the fitted draft.
+  - The working file is `assets/private/blender/two-arm-poses.blend`.
+- **Clearance**, checked headlessly against her body mesh as posed. Each hand
+  has about 1,450 vertices.
+
+  | Pose | Hand vertices inside her body (R / L) | Inside the other hand | Note |
+  | --- | --- | --- | --- |
+  | `gassho` | 0 / 0 | 28 | Palms pressed together |
+  | `heart-hands` | 0 / 0 | 168 | The fingertips interlock at the top of the heart; it reads cleanly in the grids |
+  | `facepalm` | 0 | — | Rests 0.9 cm off her bangs; the first draft sank 94 vertices into her forehead |
+  | `arms-crossed` | 0 / 47 | 0 | The left hand grips her side under the bust |
+
+  The grids are in `assets/private/talking-poses/` (gitignored).
+- **Framing:** in the default Bust view, `gassho` sits at the bottom edge and
+  `arms-crossed` below it. Both read from three-quarter views.
+
 ## In the renderer
 
 - **When.** `playNextSpeech()` plays a clip's action when the clip starts,
