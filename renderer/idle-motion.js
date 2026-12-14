@@ -174,7 +174,7 @@ export const IDLE_MOTION = Object.freeze({
     smile: Object.freeze([0, 0.4, 0.4, 0]),
   }),
   /**
-   * Tongue actions (#299), played on demand only and never while speaking.
+   * Tongue actions (#299): rare idle picks and buttons, never while speaking.
    * `tongueReach` (`tongueTease` for the peek) runs 0 → 1 → 2: the mouth
    * opens and the tongue lifts (舌上げ), then it slides out. tongueWeights()
    * turns it into morph weights. Out by 1 s, held 1.2 s, in again by 3.2 s.
@@ -688,14 +688,15 @@ const ACTION_TABLE = {
   // Idle and sleep may pick it as rarely as a shrug (she hops in her sleep too, for fun).
   // Only the hips follow their keys closely, so the jump stays crisp; the lean, head and smile keep soft springs.
   hop: Object.freeze({ share: 0.5, ...keyedAction(IDLE_MOTION.hop), fast: Object.freeze(["hop"]) }),
+  // The tongue (#299): rare, a quarter of a glance each (the user, 15 Dec 2026), and not speech-safe (actions.json).
+  // Only the reach follows its keys closely.
+  "tongue-out": Object.freeze({ share: 0.25, ...keyedAction(IDLE_MOTION.tongueOut), fast: Object.freeze(["tongueReach"]) }),
+  "tongue-peek": Object.freeze({ share: 0.25, ...keyedAction(IDLE_MOTION.tonguePeek), fast: Object.freeze(["tongueTease"]) }),
+  tehepero: Object.freeze({ share: 0.25, ...keyedAction(IDLE_MOTION.tehepero), fast: Object.freeze(["tongueReach"]) }),
   "nod-yes": Object.freeze({ idle: false, quick: true, ...keyedAction(IDLE_MOTION.nodYes, { fast: true }) }),
   "shake-no": Object.freeze({ idle: false, quick: true, ...keyedAction(IDLE_MOTION.shakeNo, { fast: true }) }),
   "bow-small": Object.freeze({ idle: false, ...keyedAction(IDLE_MOTION.bowSmall) }),
   "lean-in": Object.freeze({ idle: false, ...keyedAction(IDLE_MOTION.leanIn) }),
-  // The tongue (#299): on demand only, and not speech-safe (actions.json). Only the reach follows its keys closely.
-  "tongue-out": Object.freeze({ idle: false, ...keyedAction(IDLE_MOTION.tongueOut), fast: Object.freeze(["tongueReach"]) }),
-  "tongue-peek": Object.freeze({ idle: false, ...keyedAction(IDLE_MOTION.tonguePeek), fast: Object.freeze(["tongueTease"]) }),
-  tehepero: Object.freeze({ idle: false, ...keyedAction(IDLE_MOTION.tehepero), fast: Object.freeze(["tongueReach"]) }),
 };
 
 const SHARED = Object.values(ACTION_TABLE).reduce((sum, action) => sum + (action.share ?? 0), 0);
@@ -717,10 +718,7 @@ export const ACTIONS = Object.freeze(Object.fromEntries(Object.entries(ACTION_TA
 const IDLE_NAMES = Object.freeze(Object.keys(ACTIONS).filter((name) => picked(ACTIONS[name])));
 
 /** Gestures for talking (#282): they play from buttons, speech and the agent, never on their own. */
-export const SPEECH_GESTURES = Object.freeze(Object.keys(ACTIONS).filter((name) => !picked(ACTIONS[name]) && ACTION_CATALOG[name]?.speech));
-
-/** Face actions played on demand but never while speaking (#299): the tongue. */
-export const FACE_PLAYS = Object.freeze(Object.keys(ACTIONS).filter((name) => !picked(ACTIONS[name]) && !ACTION_CATALOG[name]?.speech));
+export const SPEECH_GESTURES = Object.freeze(Object.keys(ACTIONS).filter((name) => !picked(ACTIONS[name])));
 
 /** Panel labels for the action checkboxes (#149), from the shared catalog (#269, actions.json). */
 export const ACTION_LABELS = Object.freeze(Object.fromEntries(Object.entries(ACTION_CATALOG)
