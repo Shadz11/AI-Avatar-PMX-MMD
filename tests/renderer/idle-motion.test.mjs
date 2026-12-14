@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  ACTIONS, ACTIONS_KEY, ACTION_LABELS, FACE_MORPHS, FACE_PLAYS, IDLE_ACTION_LABELS, IDLE_MOTION, IdleMotion, SPEECH_GESTURES, bindActionSettings, bump,
+  ACTIONS, ACTIONS_KEY, ACTION_LABELS, FACE_MORPHS, IDLE_ACTION_LABELS, IDLE_MOTION, IdleMotion, SPEECH_GESTURES, bindActionSettings, bump,
   manualPlayBlocked,
 } from "../../renderer/idle-motion.js";
 import { IDLE_TIMING } from "../../renderer/idle-behaviour.js";
@@ -86,7 +86,7 @@ test("one set of actions serves both idle and sleep, with the user's mix: shrugs
   assert.deepEqual(NAMES, ["glance", "tilt-left", "tilt-right", "shrug-left", "shrug-right", "shrug-both", "sigh", "stretch-yawn", "nod", "sneeze",
     "wink-left", "wink-right", "look-around", "shiver", "hiccup", "nodding-off",
     "humming-bob", "contented-smile", "eyebrow-raise", "deep-breath",
-    "sniffle", "neck-roll", "weight-shift", "shy-look-away", "hop"]);
+    "sniffle", "neck-roll", "weight-shift", "shy-look-away", "hop", "tongue-out", "tongue-peek", "tehepero"]);
   // The sigh is fixed at 15 % (the user, 14 Nov 2026): new actions never take from it.
   assert.ok(Math.abs(ACTIONS.sigh.weight - 0.15) < 1e-12, "the sigh keeps 15 %");
   const total = Object.values(ACTIONS).reduce((sum, action) => sum + action.weight, 0);
@@ -97,7 +97,9 @@ test("one set of actions serves both idle and sleep, with the user's mix: shrugs
     "shrug-both": 0.5, "stretch-yawn": 3, nod: 1, sneeze: 0.5,
     "wink-left": 0.5, "wink-right": 0.5, "look-around": 1, shiver: 0.5, hiccup: 0.5, "nodding-off": 1,
     "humming-bob": 1, "contented-smile": 1, "eyebrow-raise": 0.5, "deep-breath": 1,
-    sniffle: 0.5, "neck-roll": 0.5, "weight-shift": 1, "shy-look-away": 0.5, hop: 0.5 };
+    sniffle: 0.5, "neck-roll": 0.5, "weight-shift": 1, "shy-look-away": 0.5, hop: 0.5,
+    // The tongue (#299): a small chance, a quarter of a glance each (the user, 15 Dec 2026).
+    "tongue-out": 0.25, "tongue-peek": 0.25, tehepero: 0.25 };
   for (const [name, share] of Object.entries(relative)) {
     const expected = (share / relative.glance) * ACTIONS.glance.weight;
     assert.ok(Math.abs(ACTIONS[name].weight - expected) < 1e-9, `${name} keeps its share relative to a glance`);
@@ -107,7 +109,7 @@ test("one set of actions serves both idle and sleep, with the user's mix: shrugs
     assert.equal(typeof action.apply, "function", name);
   }
   assert.deepEqual(Object.keys(IDLE_ACTION_LABELS), NAMES, "every idle action has a panel checkbox label");
-  assert.deepEqual(Object.keys(ACTION_LABELS), [...NAMES, ...SPEECH_GESTURES, ...FACE_PLAYS], "every action has a play button label");
+  assert.deepEqual(Object.keys(ACTION_LABELS), [...NAMES, ...SPEECH_GESTURES], "every action has a play button label");
 });
 
 test("a shrug is 12°, the size the user picked from rendered comparisons", () => {
@@ -391,6 +393,9 @@ const SHOWS = {
   "weight-shift": (poses) => peak(poses, "lean") > 2 * DEG,
   "shy-look-away": (poses) => peak(poses, "shy") > 0.9 && poses.some((p) => p.glance && p.glance.y > 0.3),
   hop: (poses) => Math.max(...poses.map((p) => p.hop)) > 0.8 && Math.min(...poses.map((p) => p.hop)) < -0.5,
+  "tongue-out": (poses) => peak(poses, "tongueOut") > 0.99,
+  "tongue-peek": (poses) => peak(poses, "tonguePeek") > 0.99,
+  tehepero: (poses) => peak(poses, "tongueOut") > 0.99 && peak(poses, "winkRight") > 0.99,
 };
 
 test("every action also plays while asleep, the happy hop included", () => {
@@ -1244,18 +1249,29 @@ test("tongue morph channels: 舌上げ, 舌出し, 舌ちょい and an あ 0.6 m
     "the progress channels drive no morph themselves");
 });
 
-test("the tongue actions play on demand only: no idle chance, no speech", () => {
-  assert.deepEqual([...FACE_PLAYS], TONGUE_ACTIONS);
+test("the tongue actions have buttons, idle checkboxes and a small chance, but never speech", () => {
   for (const name of TONGUE_ACTIONS) {
-    assert.equal(ACTIONS[name].idle, false, name);
-    assert.equal(ACTIONS[name].weight, 0, `${name} has no idle chance`);
+    assert.ok(ACTIONS[name].weight > 0 && ACTIONS[name].weight < ACTIONS.glance.weight / 2, `${name} is rare`);
     assert.ok(!SPEECH_GESTURES.includes(name), `${name} is not a speech gesture`);
-    assert.ok(!Object.hasOwn(IDLE_ACTION_LABELS, name), `${name} has no idle checkbox`);
+    assert.equal(typeof IDLE_ACTION_LABELS[name], "string", `${name} has an idle checkbox`);
     assert.equal(typeof ACTION_LABELS[name], "string", `${name} has a play button`);
   }
   const motion = new IdleMotion();
-  motion.setActions([...TONGUE_ACTIONS, "glance"]);
-  assert.deepEqual(motion.actions, ["glance"], "they cannot be ticked for idle");
+  motion.setActions(["tongue-out"]);
+  assert.deepEqual(motion.actions, ["tongue-out"], "it can be the only one ticked");
+});
+
+test("an idle pick of the tongue stays on the path, and leaving idle mid-way takes it back along it", () => {
+  const { poses } = awake("tongue-out", 1.2);
+  poses.forEach((pose, i) => onPath(pose, "tongueOut", `frame ${i}`));
+  assert.ok(peak(poses, "tongueOut") > 0.5, "it was on its way out");
+  const motion = new IdleMotion({ random: scripted(0, rollFor("tehepero"), 0.9, 0) });
+  play(motion, "idle", IDLE_MOTION.gap[0] + 0.02);
+  assert.equal(motion.current?.kind, "tehepero");
+  play(motion, "idle", 1.2);
+  const back = play(motion, "active", 3);
+  back.forEach((pose, i) => onPath(pose, "tongueOut", `frame ${i}`));
+  assert.ok(isRest(back.at(-1)));
 });
 
 test("tongue-out: the mouth opens, the tongue lifts, slides out, holds, and goes back the same way", () => {
