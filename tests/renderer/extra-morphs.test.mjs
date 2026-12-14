@@ -71,7 +71,8 @@ test("several morphs keep their file order", async () => {
 
 test("a file for another model is refused with the reason", async () => {
   const other = { ...(await model()), vertexCount: 5 };
-  assert.throws(() => validateMorphFile(await file(), other), /made for 4 vertices, the PMX has 5/);
+  const valid = await file();
+  assert.throws(() => validateMorphFile(valid, other), /made for 4 vertices, the PMX has 5/);
   const different = { vertexCount: 4, positionsSha256: "f".repeat(64) };
   await assert.rejects(async () => validateMorphFile(await file(), different), /made for a different model: vertex positions differ/);
 });
