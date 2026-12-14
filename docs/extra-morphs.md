@@ -139,7 +139,10 @@ covers it):
 - `addMorphTargets(mesh, morphs, makeAttribute)` appends each morph after the
   PMX's own: a new relative `morphAttributes.position` entry, a
   `morphTargetDictionary` index and a 0 in `morphTargetInfluences`. Existing
-  indices do not change.
+  indices do not change. MMDLoader stores whole positions
+  (`morphTargetsRelative` is false), so a new target starts as a copy of the
+  base mesh plus the offsets; otherwise every other vertex would be pulled
+  toward the origin as the weight rises.
 
 `main.js` loads the file after the PMX is parsed and built, before the mesh
 is used. A refused or missing file leaves the model as it was, and the
@@ -151,7 +154,10 @@ With the file, the status reads `Ready · 59 morphs`.
 
 See [Tongue actions](./idle-behaviours.md#tongue-actions-299). The actions are
 not speech-safe: the bridge drops `[@tongue-out]`, `[@tongue-peek]` and
-`[@tehepero]` from speech, and the chat prompt does not offer them.
+`[@tehepero]` from speech, and the chat prompt does not offer them. The agent's
+`play_action` may still ask for them, so the renderer checks too
+(`stopsWhileSpeaking` in `renderer/speech-actions.js`): it refuses one while
+a clip plays, and stops one that is playing when speech starts.
 
 ## Tests
 
