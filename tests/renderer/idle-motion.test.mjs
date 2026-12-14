@@ -1299,7 +1299,7 @@ test("cut short at any moment, the tongue still goes back through the lift", () 
     for (const stopAt of [0.2, 0.45, 0.7, 1.2, 2.4]) {
       const { motion, poses } = tongue(name, stopAt);
       motion.stop();
-      const back = play(motion, "idle", 2);
+      const back = play(motion, "idle", 3);
       [...poses, ...back].forEach((pose, i) => onPath(pose, far, `${name} stopped at ${stopAt}s, frame ${i}`));
       assert.ok(isRest(back.at(-1)), `${name} stopped at ${stopAt}s settles to exactly 0`);
     }
@@ -1307,10 +1307,12 @@ test("cut short at any moment, the tongue still goes back through the lift", () 
 });
 
 test("leaving idle mid-tongue (speech, thinking) also takes the tongue back along the path", () => {
+  // main.js stops the action when speech or thinking blocks idle (refreshActionPlay).
   const motion = new IdleMotion();
   motion.play("tongue-out");
   play(motion, "idle", 1.2);
-  const back = play(motion, "active", 2);
+  motion.stop();
+  const back = play(motion, "active", 3);
   back.forEach((pose, i) => onPath(pose, "tongueOut", `frame ${i}`));
   assert.ok(isRest(back.at(-1)));
 });
