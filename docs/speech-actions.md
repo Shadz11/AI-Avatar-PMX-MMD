@@ -61,8 +61,8 @@ lean in and tentacle curl, and the happy hop (`hop`, #286).
 
 The tongue actions from #299 (`tongue-out`, `tongue-peek`, `tehepero`) are
 **not** speech-safe: the tongue would fight lip sync. The bridge drops their
-tags from speech like any other idle-only action, and they play from a button
-or `play_action` only. See [Extra morphs: the tongue](./extra-morphs.md).
+tags from speech like any other idle-only action. They play from idle and
+sleep picks (rarely), a button or `play_action`. See [Extra morphs: the tongue](./extra-morphs.md).
 
 **Gestures for talking** (#282): `nod-yes`, `shake-no`, `bow-small` and
 `lean-in` play only on demand, from tags, `play_action` or their buttons.

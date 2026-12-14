@@ -328,11 +328,12 @@ body, `上半身`, pitching toward the viewer).
 ### Tongue actions (#299)
 
 Three face actions stick her tongue out, using the
-[extra tongue morphs](./extra-morphs.md). Like the speech gestures they have
-`idle: false`: a play button, no **Actions** checkbox, no idle or sleep
-chance. Unlike them they are **not speech-safe** (`speech: false`): the
-tongue would fight lip sync. They play from their buttons and the agent's
-`play_action` only. `FACE_PLAYS` lists them.
+[extra tongue morphs](./extra-morphs.md). Each has a play button and an
+**Actions** checkbox. Idle and sleep pick each one rarely: a share of 0.25,
+a quarter of a glance (the user, 15 December 2026). They are **not
+speech-safe** (`speech: false`), because the tongue would fight lip sync.
+They play from idle and sleep picks, their buttons and the agent's
+`play_action`, never during speech.
 
 | Action | Length | What happens |
 | --- | --- | --- |
