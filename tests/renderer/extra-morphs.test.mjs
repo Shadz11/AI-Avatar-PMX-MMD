@@ -62,6 +62,15 @@ test("a valid file adds each morph as a new target after the PMX's own, with its
   assert.deepEqual([...array], [0, 0, 0, 0.5, 0, -0.25, 0, 0, 0, 0, 1, 0], "relative offsets at the listed vertices only");
 });
 
+test("MMDLoader's absolute targets (morphTargetsRelative false) get the base position plus the offset", async () => {
+  const target = mesh();
+  target.geometry.morphTargetsRelative = false;
+  target.geometry.attributes = { position: { array: new Float32Array([0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) } };
+  addMorphTargets(target, validateMorphFile(await file(), await model()), makeAttribute);
+  assert.deepEqual([...target.geometry.morphAttributes.position[2].array], [0, 0, 0, 1.5, 2, 2.75, 4, 5, 6, 7, 9, 9],
+    "every other vertex keeps its own position, so a weight never pulls it to the origin");
+});
+
 test("several morphs keep their file order", async () => {
   const target = mesh();
   const morphs = [{ name: "舌上げ", offsets: [[0, 0, 1, 0]] }, { name: "舌出し", offsets: [[1, 1, 0, 0]] }];
