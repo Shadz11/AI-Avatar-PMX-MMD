@@ -47,6 +47,7 @@ AI-Avatar-PMX-MMD/
 ├── tools/                      # 🛠️ Latency reports, model probes and morph comparison grids
 ├── models/                     # 🧠 Local speech/model files (gitignored)
 ├── assets/goo/                 # 🎨 Baked Goo shader textures and inputs (docs/goo-bake.md)
+├── assets/morphs/              # 😋 Extra vertex morphs added at load time (docs/extra-morphs.md)
 ├── assets/private/             # 🔒 Private clips, comparison grids and other local artifacts
 ├── yidhari-mmd/                # 👩 Private PMX model pack (gitignored)
 ├── requirements*.txt           # 📦 Python dependencies for the optional runtime components
