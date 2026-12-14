@@ -59,6 +59,11 @@ shift, shy look-away, tentacle perk and tentacle droop, plus the gestures from
 #282: yes nod (`nod-yes`), no shake (`shake-no`), small bow (`bow-small`),
 lean in and tentacle curl, and the happy hop (`hop`, #286).
 
+The tongue actions from #299 (`tongue-out`, `tongue-peek`, `tehepero`) are
+**not** speech-safe: the tongue would fight lip sync. The bridge drops their
+tags from speech like any other idle-only action. They play from idle and
+sleep picks (rarely), a button or `play_action`. See [Extra morphs: the tongue](./extra-morphs.md).
+
 **Gestures for talking** (#282): `nod-yes`, `shake-no`, `bow-small` and
 `lean-in` play only on demand, from tags, `play_action` or their buttons.
 They never join the idle mix (`idle: false` in `ACTIONS`, see
